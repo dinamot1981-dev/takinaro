@@ -1,0 +1,27 @@
+# Unpacks pack/*.zip and puts the page on takinaro.com
+name: page
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: page
+  cancel-in-progress: true
+jobs:
+  page:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.out.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: mkdir site && for z in pack/*.zip; do unzip -oq "$z" -d site; done && find site -type f | wc -l
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: out
+        uses: actions/deploy-pages@v4
