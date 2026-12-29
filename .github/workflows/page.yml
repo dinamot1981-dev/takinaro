@@ -19,8 +19,10 @@ jobs:
       url: ${{ steps.out.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - run: mkdir site && for z in pack/*.zip; do unzip -oq "$z" -d site; done
+      - run: mkdir site
       - run: if ls pack/demo.part* > /dev/null 2>&1; then cat pack/demo.part* > demo.zip && unzip -oq demo.zip -d site; fi
+      # (the packs after the demo: site.zip may bring a newer first page of the demo)
+      - run: for z in pack/*.zip; do unzip -oq "$z" -d site; done
       - run: find site -type f | wc -l && du -sh site
       - uses: actions/upload-pages-artifact@v3
         with:
