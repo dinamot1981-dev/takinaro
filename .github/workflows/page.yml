@@ -1,4 +1,4 @@
-# Unpacks pack/*.zip and puts the page on takinaro.com
+# Unpacks pack/*.zip and the demo (cut into parts, GitHub's page takes only small files) and puts the page on takinaro.com
 name: page
 on:
   push:
@@ -19,7 +19,9 @@ jobs:
       url: ${{ steps.out.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - run: mkdir site && for z in pack/*.zip; do unzip -oq "$z" -d site; done && find site -type f | wc -l
+      - run: mkdir site && for z in pack/*.zip; do unzip -oq "$z" -d site; done
+      - run: if ls pack/demo.part* > /dev/null 2>&1; then cat pack/demo.part* > demo.zip && unzip -oq demo.zip -d site; fi
+      - run: find site -type f | wc -l && du -sh site
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
